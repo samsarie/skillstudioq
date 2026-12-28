@@ -1,0 +1,14 @@
+{
+  "name": "sams-animation-roblox",
+  "displayName": "Sams Animation Roblox",
+  "version": "1.7.1",
+  "description": "Narrated 3D kids' shorts with blocky avatar characters, built and rendered in three.js: synopsis, copy-ready voice-over script, an HTML preview player with chapters and subtitles, then a GPU (or CPU) MP4. Clothes, faces, houses and sound effects are made in code.",
+  "author": {
+    "name": "Sams",
+    "url": "https://github.com/samsarie"
+  },
+  "homepage": "https://github.com/samsarie/skillstudioq",
+  "repository": "https://github.com/samsarie/skillstudioq",
+  "license": "MIT",
+  "keywords": ["animation", "threejs", "kids", "shorts", "blocky-avatar", "procedural-textures", "video", "agent-skills"]
+}
