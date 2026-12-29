@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.9.1] - 2026-12-29
+
+### Added
+- **Realistic Alternating-Leg Walk Cycle (Rule 18 & `references/pbr-realism-and-fixes.md` §10)**: enforces alternating left/right leg stride, opposite arm counter-swing, double-frequency vertical bounce, hip weight shift, and head stabilization bob tuned per character speed (elderly stroll, casual walk, kids running).
+
+## [1.9.0] - 2026-12-29
+
+### Added
+- **Automatic Built-in TTS Narration (Rule 17)**: once the synopsis and VO script are approved, the skill now automatically generates both WAV and MP3 narration using the built-in TTS tool (`system:speech-generate` / bright, energetic young storyteller tone matched to the story language, e.g. `id-ID` with voice `Puck`), while keeping manual audio upload / external TTS (e.g., VoxCPM, ElevenLabs) supported as an option.
+
+## [1.8.0] - 2026-12-29
+
+### Added & Fixed
+- Added `references/pbr-realism-and-fixes.md` documenting production-tested upgrades and bug fixes:
+  - Procedural PBR Canvas2D textures paired with tangent-space bump/normal maps (roof tiles, cracked soil, grass, paving road, stucco wall, brick, wood, furrowed tree bark, layered foliage, woven shirts including *lurik/batik*, denim/twill pants, combed hair strands).
+  - Sculpted rounded vinyl-toy avatars (`RoundedBoxGeometry`, 4–5 segments, collar, shoulder caps, rounded hands/sneakers) and HD `256×288` expressive face sheets with dual white catchlights, soft radial blush, mustaches, glasses, and wrinkles.
+  - 5 distinct Indonesian village house silhouettes (`joglo`, `limasan`, `warung`, `tingkat`, `kampung` gable) and the exact Z-up gable roof extrusion rotation fix (`translate` -> `rotateY(PI/2)` -> `rotateX(PI/2)`).
+  - Safe signboard mounting (solid wood backing frame, `maxWidth` text padding, strictly above awnings) and lamp placement between lots.
+  - Upright spoked rubber wheels rolling on `rotation.y` (fixing horizontal spin), realistic *gerobak bakso* with glass showcase & *dandang*, and soft radial-gradient wispy steam.
+  - Scenic valley, meandering animated river, Gunung Semeru-style volcanic peak, drifting thin mist, **single shared real-time `Reflector`** pass for road puddles, and soft contact shadows (`shadow.radius = 4.2`).
+  - Anti-collision actor placement, varied crowd orientations, camera corridor clearance, lower/smaller captions (`y: 1495`, `size: 116`), continuous sub-frame smooth animation, and offline headless Chromium + `ffmpeg` parallel render notes.
+
 ## 1.7.1 — 2026-12-22
 
 **Two-line captions sit close together in the MP4, as in the preview.** The burned-in line break used the font's full

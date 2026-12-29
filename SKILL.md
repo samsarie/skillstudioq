@@ -1,12 +1,12 @@
 ---
 name: sams-animation-roblox
-description: "Make short narrated 3D kids' animation with BLOCKY AVATAR characters (Roblox-like look: 2x2x1-stud torso, block legs and arms, small rounded head with a sticker face and 8 swappable expressions, chunky hair) in toy-like 3D sets, built in three.js. Main story format: the town rule ('In this town, ...' / 'Di kota ini, ...': one strange rule, a fast montage of its consequences, an outsider narrator, trouble, a twist that flips the rule, a callback and a joke), told by a fast first-person narrator pitched up to a kid voice, one shot per clause with a moving camera, crowds of extras, whip pans and 2-3 word pop captions; a shorter superpower-day format too. Flow with the user: theme + length -> a short synopsis to approve -> a copy-ready voice-over script for their own TTS (ElevenLabs or any) -> they send the audio -> the skill builds the film -> an HTML PREVIEW PLAYER (live render, seek bar with chapters, play/pause, volume, subtitles on/off, speed, fullscreen) -> only after approval the MP4 render (headless browser on the GPU, CPU fallback; GPU video encoder, libx264 fallback). Free and offline by default: clothing, faces, wallpaper, tiles, wood, quilts, bricks, siding and roof tiles are DRAWN IN CODE (Canvas2D), houses with real roofs, street props and the sky (gradient, drifting clouds, stars, moon) are BUILT IN CODE, a toy-realism layer adds depth of field, sky reflections, texture relief and toy-plastic avatars, cartoon sound effects are SYNTHESIZED in numpy, captions are burned with ffmpeg. Image models, TTS or music through a connector (such as Higgsfield) are an optional upgrade, never a requirement. Covers the script formats (original premises only), word timings, shot planning on the narration, the cast lineup, sets, an EEVEE-matching light recipe, keyframe animation (poses, walks, expressions, phase glow, ripples, camera cuts), motion blur, soundtrack mixing to -14 LUFS and word-by-word pop captions. Use when the user asks for 'sams-animation-roblox', 'animasi roblox', a Roblox-style or blocky-avatar animation, 'kayak Max Phase Through', a kids' short with blocky characters, porting a Blender blocky animation to three.js, or code-made textures for blocky avatars. Not for 2D cut-out stickman (sams-animation-stickman), flat ink AI-video shorts (sams-animation-flatink), realistic 3D shorts (sams-3d-shorts) or motion graphics (sams-motion)."
+description: 'Make short narrated 3D kids'' animation with blocky avatar characters (Roblox-like 2x2x1-stud torso, rounded bevel limbs & head with 8 swappable HD expressions, chunky hair) in toy-like 3D sets built in three.js. Supports town-rule (''In this town, ...'' / ''Di kota ini, ...'') and superpower-day formats with fast kid-pitched narration, moving camera, crowds, whip pans, and 2-3 word pop captions. Flow: theme + length -> synopsis -> copy-ready VO script for user TTS -> user audio -> build film -> HTML preview player -> approved MP4 render (GPU/CPU fallback). Free and offline by default: procedural PBR Canvas2D textures + bump maps, varied houses, scenic backdrops, reflective puddles, numpy cartoon SFX, -14 LUFS mix, ffmpeg captions. Use when the user asks for ''sams-animation-roblox'', ''animasi roblox'', Roblox-style or blocky-avatar animation, ''kayak Max Phase Through'', kids'' blocky shorts, or porting Blender blocky animation to three.js. Not for 2D stickman, flat ink, or pure motion graphics.'
 license: MIT
 metadata:
   author: Sams
   author_url: https://github.com/samsarie
   version: "1.7.1"
-  updated: "2026-12-19"
+  updated: "2026-12-29"
 ---
 
 # Sams Animation Roblox: blocky-avatar kids' shorts in three.js
@@ -25,21 +25,20 @@ audience unless the user asks otherwise.
 | 1 | user | asks for a story: a theme and a length ("a kid who can pause time, 40 seconds") | |
 | 2 | skill | **short synopsis**: title (= the rule), format and tone, the 9 beats, characters, sets, estimated length (`references/script.md`) | the user's OK or changes |
 | 3 | skill | **voice-over script, ready to copy**: one plain block with only the spoken words, plus voice and TTS settings to use; the kid sound comes later from the pitch shift (`references/script.md`) | |
-| 4 | user | generates the narration in their TTS (ElevenLabs or any) or records it, and sends the audio file in the chat | the audio |
+| 4 | skill (auto) / user | generates narration WAV + MP3 automatically using built-in TTS (`system:speech-generate`, bright young storyteller voice) — or uses the user's own uploaded audio if they prefer | |
 | 5 | skill | **builds the film**: word timings, shot list, cast lineup, sets, animation, sound effects + mix, captions config | |
 | 6 | skill | **HTML preview**: starts `three/serve.py` and gives the player link (`http://localhost:8800/`): live render, seek bar with chapters, play/pause, volume, subtitles on/off, speed, quality, fullscreen (`references/render.md`) | the user's OK, or fixes by chapter / time |
 | 7 | skill | **MP4 render** only after the OK: `scripts/render.py` renders on the GPU, falls back to the CPU when there is none, encodes on a GPU encoder or libx264, burns the subtitles, adds the soundtrack | |
 | 8 | skill | sends the MP4 and says what the render used (GPU or CPU, encoder) | |
 
 Never render the MP4 before the user approved the preview. Changes after the preview loop back to step 5 for the
-affected chapters only, then a new preview. Do not generate the narration yourself unless the user asks for it and has a
-connector; never wait on a connector.
+affected chapters only, then a new preview. When a built-in TTS tool is available (`system:speech-generate`), generate the WAV + MP3 narration automatically once the script is ready; otherwise ask the user for their audio file.
 
 ## Default = free. Connectors are optional
 
 | part | default (free, offline) | optional upgrade |
 |---|---|---|
-| narration | the user's TTS export (ElevenLabs free tier or any) or their own recording | TTS through a connector, only if the user asks |
+| narration | automatic built-in TTS (`system:speech-generate`, WAV + MP3) | user's own recording or external TTS (e.g., VoxCPM / ElevenLabs) |
 | clothing, faces, set textures | Canvas2D generators, `lib/codetex.js` | image model -> PNG in the same slots, `references/characters.md` |
 | sound effects | numpy synthesis, `scripts/sfx.py` | real recordings the user licenses |
 | music | none: the user chooses; their own file goes in sound.json (`from`, `loop`, `fade_out`) | music through a connector |
@@ -97,6 +96,17 @@ connector; never wait on a connector.
     bloom and no colour grading**: both were tried and rejected. `?look=flat` in the URL compares without the layer
     (`references/sets-and-lighting.md`).
 
+12. **Procedural PBR textures + bump/normal maps (`references/pbr-realism-and-fixes.md`)**: pair Canvas2D textures with tangent-space bump/normal maps for roof tiles, dry soil/grass, paving road, stucco walls, bricks, wood, furrowed tree bark (`texBark`), layered foliage (`texFoliage`), cross-weave shirts (*lurik*, *batik*, aprons), denim/twill pants with stitched seams & sneakers, and combed hair strands.
+13. **Sculpted rounded avatars & HD expressive faces**: use `RoundedBoxGeometry` (`seg: 4–5`) with shoulder caps, collar ring, rounded hands/sneakers, and neck cylinder — never stiff sharp cubes. Render the 4×2 sticker face sheet at `256×288` per cell with dual white specular catchlights, soft radial blush, mood brows/mouths, optional mustaches, glasses, and wrinkles.
+14. **Varied architecture, safe signs & exact Z-up rotations**: mix house styles (`joglo`, `limasan`, `warung`, `tingkat`, `kampung` gable) on one street. For extruded Z-up gable roofs, center depth then `rotateY(PI/2)` → `rotateX(PI/2)` (**never** `rotateZ(PI/2)`). Mount every signboard on a solid wooden backing frame with `maxWidth` padding strictly **above** awnings/porches, and place street lamps *between* house lots. Roll upright spoked wheels along X with **`wheel.rotation.y`**, **never** `rotation.z`.
+15. **Anti-collision, natural facing & camera clearance**: push opposite-side houses back so cameras never clip foreground roofs; explicitly position every nearby actor per shot so bodies never intersect; vary crowd yaw angles naturally instead of all facing `-Y`; keep prop-holding arms angled slightly outward; replace opaque low-poly steam balls with soft radial-gradient translucent mist planes.
+16. **Scenic vistas, reflective puddles, lower captions & smooth motion**: add a distant valley/river/volcano/mist backdrop behind northern houses when outdoors (`camera.far >= 420`). Merge coplanar road puddles into **one shared `Reflector`** pass (`THREE.Shape[]`) for 4× faster real-time reflections, with `shadow.radius = 4.2`. Prefer lower, cleaner subtitles (`y: 1495`, `size: 116`) so faces stay unobstructed, and drive playback with continuous floating `f` + `easeInOutCubic`/`easeOutBack` + breathing/breeze sway.
+
+
+17. **Automatic built-in TTS narration (default when speech tool is available)**: after the user approves the synopsis and VO script, automatically generate the narration audio directly using the built-in TTS capability (`system:speech-generate` / `text_to_speech:generate_speech`) with a bright, energetic young storyteller tone matching the story's language (e.g., `id-ID` with voice `Puck` for Indonesian), export both WAV and MP3, then proceed immediately to word timings, 3D build, and HTML preview. Only ask the user to upload audio if they explicitly prefer their own recording/external TTS or if no TTS tool is available in the current environment.
+
+18. **Realistic alternating-leg walk cycle**: every walking/running character must alternate legs smoothly (`legL.rotation.x = +s`, `legR.rotation.x = -s`) with opposite arm counter-swing (`armL = -s*0.72`, `armR = +s*0.72`), vertical double-frequency stride bounce (`abs(sin(ph)) * 0.035`), subtle hip weight shift (`hips.rotation.z = sin(ph) * 0.055`), and head stabilization bob (`neck.rotation.x = cos(ph*2) * 0.035`) matched to travel speed so feet never skate. See `references/pbr-realism-and-fixes.md` Section 10.
+
 ## Files
 
 ```
@@ -142,6 +152,7 @@ assets/scripts/
   encode.py                frames -> MP4 by hand; --compare a.mp4 b.mp4 for side-by-side checks
 references/
   script.md  characters.md  sets-and-lighting.md  animation.md  sound.md  render.md
+  pbr-realism-and-fixes.md
 ```
 
 ## Quick start
